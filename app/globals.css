@@ -1,0 +1,196 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Color Palette — Alternating Cinema Dark & Archival Ivory */
+  --bg-midnight: #141116;
+  --bg-burgundy: #321d2a;
+  --bg-charcoal: #262128;
+  --bg-ivory: #f4eee8;
+
+  --accent-rose: #c9959c;
+  --accent-gold: #d8c5a5;
+
+  --text-light: #f4eee8;
+  --text-muted-light: rgba(244, 238, 232, 0.68);
+  --text-dark: #1c171e;
+  --text-muted-dark: rgba(28, 23, 30, 0.65);
+
+  /* RGB channels for Tailwind alpha opacity modifiers */
+  --bg-midnight-rgb: 20 17 22;
+  --bg-burgundy-rgb: 50 29 42;
+  --bg-charcoal-rgb: 38 33 40;
+  --bg-ivory-rgb: 244 238 232;
+  --accent-rose-rgb: 201 149 156;
+  --accent-gold-rgb: 216 197 165;
+  --text-light-rgb: 244 238 232;
+  --text-dark-rgb: 28 23 30;
+
+  /* Fine borders & hairlines */
+  --hairline-light: rgba(244, 238, 232, 0.14);
+  --hairline-gold: rgba(216, 197, 165, 0.28);
+  --hairline-dark: rgba(28, 23, 30, 0.14);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-midnight);
+    color: var(--text-light);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--bg-midnight);
+    color: var(--text-light);
+    overflow-x: clip;
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  ::selection {
+    background-color: rgba(201, 149, 156, 0.28);
+    color: var(--text-light);
+  }
+
+  .theme-ivory ::selection {
+    background-color: rgba(50, 29, 42, 0.16);
+    color: var(--text-dark);
+  }
+}
+
+/* Ultra-subtle, GPU-light film grain overlay for dark cinema chapters */
+.film-grain {
+  position: relative;
+}
+
+.film-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+
+/* Archival warm paper grain for ivory photography book & love letter chapters */
+.archival-paper {
+  position: relative;
+  background-color: var(--bg-ivory);
+  color: var(--text-dark);
+}
+
+.archival-paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.35;
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(216, 197, 165, 0.24) 0%, transparent 55%),
+    radial-gradient(circle at 82% 78%, rgba(201, 149, 156, 0.14) 0%, transparent 55%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='0.06'/%3E%3C/svg%3E");
+}
+
+/* Subtle slow Ken Burns motion for the hero frame */
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-ken-burns {
+  animation: kenBurnsSlow 22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+}
+
+/* Slow, quiet breathing glow for the final heart symbol */
+@keyframes quietHeartGlow {
+  0%,
+  100% {
+    opacity: 0.72;
+    text-shadow: 0 0 12px rgba(201, 149, 156, 0.28);
+  }
+  50% {
+    opacity: 1;
+    text-shadow: 0 0 24px rgba(201, 149, 156, 0.62), 0 0 42px rgba(216, 197, 165, 0.25);
+  }
+}
+
+.heart-breathing {
+  animation: quietHeartGlow 4.6s ease-in-out infinite;
+}
+
+/* Subtle floating ambient dust motes for Chapter 06 */
+@keyframes dustDrift {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.32;
+  }
+  80% {
+    opacity: 0.24;
+  }
+  100% {
+    transform: translate3d(18px, -72px, 0);
+    opacity: 0;
+  }
+}
+
+.dust-mote {
+  animation-name: dustDrift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+/* Audio equalizer bars */
+@keyframes eqPulse {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: eqPulse 1.15s ease-in-out infinite;
+}
+
+/* Editorial typography helpers */
+.chapter-kicker {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+/* Respect reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-ken-burns,
+  .heart-breathing,
+  .dust-mote,
+  .eq-bar {
+    animation: none !important;
+    transform: none !important;
+  }
+}
