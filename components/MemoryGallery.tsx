@@ -82,6 +82,7 @@ export function MemoryGallery({ availableAssets }: MemoryGalleryProps) {
               aspectRatioLabel={memory.aspectRatio}
               hasAsset={Boolean(availableAssets[memory.src])}
               className="h-full w-full transition-transform duration-1000 ease-cinema group-hover:scale-[1.025]"
+              imgClassName={memory.objectPositionClass ?? ""}
             />
           </div>
 

@@ -52,6 +52,7 @@ export const GALLERY_MEMORIES: GalleryMemory[] = [
     layout: "editorial",
     aspectRatio: "4 : 5",
     aspectClass: "aspect-[4/5]",
+    objectPositionClass: "object-[50%_18%]",
   },
   {
     id: "memory-04",
@@ -62,9 +63,10 @@ export const GALLERY_MEMORIES: GalleryMemory[] = [
     caption: "Some photographs hold more than memories.",
     date: "",
     note: "",
-    layout: "wide",
-    aspectRatio: "16 : 10",
-    aspectClass: "aspect-[16/10]",
+    layout: "editorial",
+    aspectRatio: "4 : 5",
+    aspectClass: "aspect-[4/5]",
+    objectPositionClass: "object-[50%_18%]",
   },
   {
     id: "memory-05",

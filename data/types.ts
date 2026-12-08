@@ -20,6 +20,7 @@ export interface GalleryMemory {
   layout: GalleryLayoutStyle;
   aspectRatio: string;
   aspectClass: string;
+  objectPositionClass?: string;
 }
 
 export interface TimelineEntry {
