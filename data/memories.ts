@@ -97,7 +97,7 @@ export const GALLERY_MEMORIES: GalleryMemory[] = [
     layout: "polaroid",
     aspectRatio: "4 : 5",
     aspectClass: "aspect-[4/5]",
-    objectPositionClass: "object-center",
+    objectPositionClass: "object-top",
   },
   {
     id: "memory-07",
@@ -157,7 +157,7 @@ export const GALLERY_MEMORIES: GalleryMemory[] = [
     layout: "polaroid",
     aspectRatio: "4 : 5",
     aspectClass: "aspect-[4/5]",
-    objectPositionClass: "object-[50%_22%]",
+    objectPositionClass: "object-[50%_15%]",
   },
 ];
 

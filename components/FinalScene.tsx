@@ -50,18 +50,26 @@ export function FinalScene({ hasFinalImage, onReplay }: FinalSceneProps) {
           className="h-full w-full"
         />
 
-        {/* Progressively darkening cinema vignette */}
+        {/* Progressively darkening velvet dusk cinema vignette */}
+        <div
+          aria-hidden="true"
+          className="ambient-aura pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse 68% 58% at 50% 46%, rgba(64, 34, 52, 0.44) 0%, rgba(30, 20, 30, 0.56) 44%, rgba(14, 11, 16, 0.95) 100%)",
+          }}
+        />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 68% 60% at 50% 48%, rgba(50, 29, 42, 0.34) 0%, rgba(20, 17, 22, 0.72) 56%, rgba(14, 11, 16, 0.96) 100%)",
+              "radial-gradient(ellipse 42% 30% at 50% 62%, rgba(216, 197, 165, 0.08) 0%, transparent 70%)",
           }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-midnight/90 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-midnight via-midnight/75 to-transparent"
         />
       </div>
 

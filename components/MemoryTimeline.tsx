@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useSpring } from "framer-motion";
 import { TIMELINE_CONTENT, TIMELINE_ENTRIES } from "@/data/memories";
 import { EditorialImage } from "./EditorialImage";
 import { SpecialMemory } from "./SpecialMemory";
@@ -20,7 +20,12 @@ export function MemoryTimeline({ availableAssets }: MemoryTimelineProps) {
     offset: ["start 75%", "end 65%"],
   });
 
-  const spineScaleY = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  // Smooth spring damping makes the vertical gold spine glide silkily during scroll
+  const smoothSpine = useSpring(scrollYProgress, {
+    stiffness: 95,
+    damping: 26,
+    restDelta: 0.001,
+  });
 
   return (
     <section
@@ -28,15 +33,23 @@ export function MemoryTimeline({ availableAssets }: MemoryTimelineProps) {
       data-chapter="04"
       data-theme="dark"
       aria-label="Chapter 04 — Little Moments, Forever Memories"
-      className="film-grain relative overflow-hidden bg-midnight py-28 sm:py-40 md:py-48 px-6 sm:px-10"
+      className="film-grain relative overflow-hidden bg-midnight py-32 sm:py-44 md:py-52 px-6 sm:px-10"
     >
-      {/* Subtle architectural dark gradient depth */}
+      {/* Multi-stop velvet midnight & plum gradient depth */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(180deg, rgba(20, 17, 22, 1) 0%, rgba(30, 24, 34, 0.72) 50%, rgba(20, 17, 22, 1) 100%)",
+            "linear-gradient(180deg, #141116 0%, #1d1620 28%, #261b28 54%, #1a141d 82%, #141116 100%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 65% 40% at 22% 24%, rgba(50, 29, 42, 0.45) 0%, transparent 72%)",
         }}
       />
 
@@ -46,7 +59,7 @@ export function MemoryTimeline({ availableAssets }: MemoryTimelineProps) {
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.9, ease: CINEMA_EASE }}
+          transition={{ duration: 0.95, ease: CINEMA_EASE }}
           className="max-w-2xl"
         >
           <p className="chapter-kicker text-gold-champagne">
@@ -55,7 +68,15 @@ export function MemoryTimeline({ availableAssets }: MemoryTimelineProps) {
           <h2 className="mt-5 font-serif font-light text-4xl sm:text-5xl md:text-6xl leading-[1.1] tracking-[-0.015em] text-ink-light">
             {TIMELINE_CONTENT.heading}
           </h2>
-          <div className="mt-8 h-px w-16 bg-gold-champagne/35" aria-hidden="true" />
+          <motion.div
+            initial={{ scaleX: 0, opacity: 0 }}
+            whileInView={{ scaleX: 1, opacity: 1 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ duration: 1.0, delay: 0.18, ease: CINEMA_EASE }}
+            style={{ transformOrigin: "left" }}
+            className="mt-8 h-px w-16 bg-gradient-to-r from-gold-champagne/65 via-rose-dusty/40 to-transparent"
+            aria-hidden="true"
+          />
         </motion.div>
 
         {/* Scroll-drawn vertical timeline spine */}
@@ -66,14 +87,14 @@ export function MemoryTimeline({ availableAssets }: MemoryTimelineProps) {
             className="absolute top-2 bottom-2 left-3 md:left-[12.5rem] w-px bg-ink-light/15"
           />
 
-          {/* Animated scroll-drawn gold spine */}
+          {/* Animated spring-smoothed gold spine */}
           <motion.div
             aria-hidden="true"
             style={{
-              scaleY: spineScaleY,
+              scaleY: smoothSpine,
               transformOrigin: "top",
             }}
-            className="absolute top-2 bottom-2 left-3 md:left-[12.5rem] w-px bg-gradient-to-b from-gold-champagne via-rose-dusty/80 to-gold-champagne/40"
+            className="absolute top-2 bottom-2 left-3 md:left-[12.5rem] w-px bg-gradient-to-b from-gold-champagne via-rose-dusty/85 to-gold-champagne/40 shadow-[0_0_12px_rgba(216,197,165,0.35)]"
           />
 
           <ol className="space-y-16 sm:space-y-20">
@@ -84,7 +105,7 @@ export function MemoryTimeline({ availableAssets }: MemoryTimelineProps) {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.25 }}
                 transition={{
-                  duration: 0.9,
+                  duration: 0.95,
                   delay: Math.min(index * 0.06, 0.18),
                   ease: CINEMA_EASE,
                 }}
@@ -95,7 +116,7 @@ export function MemoryTimeline({ availableAssets }: MemoryTimelineProps) {
                   aria-hidden="true"
                   className={`absolute left-[7px] md:left-[calc(12.5rem-5px)] top-2.5 h-[11px] w-[11px] rounded-full border ${
                     entry.isConfirmed
-                      ? "border-gold-champagne bg-gold-champagne shadow-[0_0_16px_rgba(216,197,165,0.45)]"
+                      ? "border-gold-champagne bg-gold-champagne shadow-[0_0_18px_rgba(216,197,165,0.55)]"
                       : "border-gold-champagne/45 bg-midnight"
                   }`}
                 />
@@ -118,7 +139,7 @@ export function MemoryTimeline({ availableAssets }: MemoryTimelineProps) {
                   className={
                     entry.isConfirmed
                       ? "mt-2 md:mt-0 border-l border-transparent"
-                      : "mt-2 md:mt-0 border border-dashed border-ink-light/15 bg-charcoal/30 px-5 py-5 sm:px-6 sm:py-6"
+                      : "mt-2 md:mt-0 border border-dashed border-ink-light/15 bg-charcoal/30 px-5 py-5 sm:px-6 sm:py-6 transition-colors duration-500 hover:border-gold-champagne/25"
                   }
                 >
                   <div className="flex flex-wrap items-center gap-3">
@@ -169,6 +190,16 @@ export function MemoryTimeline({ availableAssets }: MemoryTimelineProps) {
         {/* Dedicated Museum Centerpiece — "110" */}
         <SpecialMemory />
       </div>
+
+      {/* Smooth velvety transition seam into archival ivory Chapter 05 */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 sm:h-32"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(20, 17, 22, 0) 0%, rgba(38, 28, 36, 0.35) 55%, rgba(246, 241, 235, 0.14) 100%)",
+        }}
+      />
     </section>
   );
 }

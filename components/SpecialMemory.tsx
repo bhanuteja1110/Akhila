@@ -15,18 +15,18 @@ export function SpecialMemory() {
       transition={{ duration: 1.05, ease: CINEMA_EASE }}
       className="relative mx-auto mt-28 sm:mt-36 max-w-3xl"
     >
-      {/* Subtle burgundy museum halo */}
+      {/* Subtle breathing burgundy & champagne museum halo */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-8 sm:-inset-14"
+        className="ambient-aura pointer-events-none absolute -inset-10 sm:-inset-16"
         style={{
           background:
-            "radial-gradient(ellipse 65% 60% at 50% 50%, rgba(50, 29, 42, 0.62) 0%, rgba(20, 17, 22, 0) 72%)",
+            "radial-gradient(ellipse 68% 62% at 50% 50%, rgba(74, 38, 56, 0.62) 0%, rgba(50, 29, 42, 0.35) 42%, rgba(20, 17, 22, 0) 74%)",
         }}
       />
 
       {/* Hairline museum frame */}
-      <div className="relative overflow-hidden border border-gold-champagne/25 bg-charcoal/55 px-7 py-14 sm:px-14 sm:py-20 text-center">
+      <div className="relative overflow-hidden border border-gold-champagne/30 bg-gradient-to-b from-charcoal/70 via-midnight/75 to-charcoal/65 px-7 py-14 sm:px-14 sm:py-20 text-center shadow-[0_32px_80px_-40px_rgba(0,0,0,0.75)]">
         {/* Fine corner marks */}
         <span
           aria-hidden="true"

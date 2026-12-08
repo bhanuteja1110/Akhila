@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { GALLERY_CONTENT, GALLERY_MEMORIES } from "@/data/memories";
 import type { GalleryMemory } from "@/data/types";
 import { EditorialImage } from "./EditorialImage";
@@ -39,62 +39,88 @@ function getEditorialGridClasses(index: number): string {
   }
 }
 
-export function MemoryGallery({ availableAssets }: MemoryGalleryProps) {
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+interface GalleryCardProps {
+  memory: GalleryMemory;
+  index: number;
+  hasAsset: boolean;
+  onOpen: () => void;
+}
 
-  const renderCard = (memory: GalleryMemory, index: number) => {
-    const isPolaroid = memory.layout === "polaroid";
-    const tiltClass =
-      index % 2 === 1
-        ? "md:-rotate-[1deg] md:hover:rotate-0"
-        : "md:rotate-[0.9deg] md:hover:rotate-0";
+function GalleryCard({ memory, index, hasAsset, onOpen }: GalleryCardProps) {
+  const cardRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: cardRef,
+    offset: ["start end", "end start"],
+  });
 
-    return (
-      <motion.figure
-        key={memory.id}
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.18 }}
-        transition={{
-          duration: 0.95,
-          delay: Math.min((index % 2) * 0.12, 0.2),
-          ease: CINEMA_EASE,
-        }}
-        className={`w-full ${getEditorialGridClasses(index)}`}
+  // Ultra-subtle GPU-composited vertical parallax drift for tactile depth
+  const driftRange = index % 2 === 1 ? [16, -16] : [-10, 10];
+  const parallaxY = useTransform(scrollYProgress, [0, 1], driftRange);
+
+  const isPolaroid = memory.layout === "polaroid";
+  const tiltClass =
+    index % 2 === 1
+      ? "md:-rotate-[1.1deg] md:hover:rotate-0"
+      : "md:rotate-[0.95deg] md:hover:rotate-0";
+
+  // Keep real photographs clean instead of displaying developer bracket hints
+  const showCaptionText = !(memory.isPlaceholderCaption && hasAsset);
+  const ariaLabel = showCaptionText
+    ? `Open ${memory.slotNumber}: ${memory.caption}`
+    : `Open ${memory.slotNumber}`;
+
+  return (
+    <motion.figure
+      ref={cardRef}
+      initial={{ opacity: 0, y: 26 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.14 }}
+      transition={{
+        duration: 1.0,
+        delay: Math.min((index % 2) * 0.1, 0.16),
+        ease: CINEMA_EASE,
+      }}
+      style={{ y: parallaxY }}
+      className={`w-full will-change-transform ${getEditorialGridClasses(index)}`}
+    >
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={ariaLabel}
+        className={`group block w-full text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink-dark/60 focus-visible:ring-offset-4 focus-visible:ring-offset-ivory ${
+          isPolaroid
+            ? `bg-[#FBF8F3] p-3.5 pb-10 sm:p-4 sm:pb-12 border border-ink-dark/10 shadow-[0_22px_52px_-26px_rgba(28,23,30,0.22)] transition-all duration-700 ease-cinema hover:-translate-y-1.5 hover:shadow-[0_32px_68px_-28px_rgba(50,29,42,0.28)] ${tiltClass}`
+            : "transition-transform duration-700 ease-cinema hover:-translate-y-1"
+        }`}
       >
-        <button
-          type="button"
-          onClick={() => setActiveIndex(index)}
-          aria-label={`Open ${memory.slotNumber}: ${memory.caption}`}
-          className={`group block w-full text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink-dark/60 focus-visible:ring-offset-4 focus-visible:ring-offset-ivory ${
-            isPolaroid
-              ? `bg-[#FBF8F3] p-3.5 pb-11 sm:p-4 sm:pb-12 border border-ink-dark/10 shadow-[0_20px_48px_-24px_rgba(28,23,30,0.22)] transition-transform duration-700 ease-cinema ${tiltClass}`
-              : ""
+        <div
+          className={`relative w-full overflow-hidden ${memory.aspectClass} ${
+            hasAsset ? "photo-satin-frame" : ""
           }`}
         >
-          <div className={`relative w-full overflow-hidden ${memory.aspectClass}`}>
-            <EditorialImage
-              src={memory.src}
-              targetPath={memory.targetPath}
-              alt={memory.alt}
-              variant={isPolaroid ? "polaroid" : "ivory-mat"}
-              slotNumber={memory.slotNumber}
-              aspectRatioLabel={memory.aspectRatio}
-              hasAsset={Boolean(availableAssets[memory.src])}
-              className="h-full w-full transition-transform duration-1000 ease-cinema group-hover:scale-[1.025]"
-              imgClassName={memory.objectPositionClass ?? ""}
-            />
-          </div>
+          <EditorialImage
+            src={memory.src}
+            targetPath={memory.targetPath}
+            alt={memory.alt}
+            variant={isPolaroid ? "polaroid" : "ivory-mat"}
+            slotNumber={memory.slotNumber}
+            aspectRatioLabel={memory.aspectRatio}
+            hasAsset={hasAsset}
+            className="h-full w-full transition-transform duration-1000 ease-cinema group-hover:scale-[1.03]"
+            imgClassName={memory.objectPositionClass ?? ""}
+          />
+        </div>
 
-          <figcaption
-            className={
-              isPolaroid
-                ? "mt-5 flex flex-col gap-1 px-1"
-                : "mt-4 flex flex-col gap-1.5 border-t border-ink-dark/15 pt-3.5"
-            }
-          >
-            {isPolaroid ? (
-              <>
+        <figcaption
+          className={
+            isPolaroid
+              ? "mt-5 flex flex-col gap-1.5 px-1"
+              : "mt-4 flex flex-col gap-1.5 border-t border-ink-dark/15 pt-3.5"
+          }
+        >
+          {isPolaroid ? (
+            <>
+              {showCaptionText && (
                 <span
                   className={`font-script text-xl sm:text-2xl leading-snug ${
                     memory.isPlaceholderCaption
@@ -104,24 +130,28 @@ export function MemoryGallery({ availableAssets }: MemoryGalleryProps) {
                 >
                   {memory.caption}
                 </span>
-                <span className="chapter-kicker text-[10px] text-ink-dark/50">
+              )}
+              <span className="chapter-kicker text-[10px] text-ink-dark/50 flex items-center gap-2">
+                <span>
                   {memory.date
                     ? `${memory.slotNumber} · ${memory.date}`
                     : memory.slotNumber}
                 </span>
-              </>
-            ) : (
-              <>
-                <div className="flex items-baseline justify-between gap-4">
+              </span>
+            </>
+          ) : (
+            <>
+              <div className="flex items-baseline justify-between gap-4">
+                <span className="chapter-kicker text-[10px] text-ink-dark/55">
+                  {memory.slotNumber}
+                </span>
+                {memory.date && (
                   <span className="chapter-kicker text-[10px] text-ink-dark/55">
-                    {memory.slotNumber}
+                    {memory.date}
                   </span>
-                  {memory.date && (
-                    <span className="chapter-kicker text-[10px] text-ink-dark/55">
-                      {memory.date}
-                    </span>
-                  )}
-                </div>
+                )}
+              </div>
+              {showCaptionText && (
                 <span
                   className={`font-serif text-xl sm:text-2xl font-normal leading-snug transition-colors duration-500 group-hover:text-burgundy ${
                     memory.isPlaceholderCaption
@@ -131,13 +161,17 @@ export function MemoryGallery({ availableAssets }: MemoryGalleryProps) {
                 >
                   {memory.caption}
                 </span>
-              </>
-            )}
-          </figcaption>
-        </button>
-      </motion.figure>
-    );
-  };
+              )}
+            </>
+          )}
+        </figcaption>
+      </button>
+    </motion.figure>
+  );
+}
+
+export function MemoryGallery({ availableAssets }: MemoryGalleryProps) {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   return (
     <section
@@ -145,15 +179,33 @@ export function MemoryGallery({ availableAssets }: MemoryGalleryProps) {
       data-chapter="03"
       data-theme="ivory"
       aria-label="Chapter 03 — Our Little Universe"
-      className="archival-paper theme-ivory relative overflow-hidden py-28 sm:py-40 md:py-48 px-6 sm:px-10 lg:px-14"
+      className="archival-paper theme-ivory relative overflow-hidden py-32 sm:py-44 md:py-52 px-6 sm:px-10 lg:px-14"
     >
+      {/* Delicate warm-paper top & bottom depth shading */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-20"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(28, 23, 30, 0.08) 0%, rgba(244, 238, 232, 0) 100%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-24"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(244, 238, 232, 0) 0%, rgba(28, 23, 30, 0.1) 100%)",
+        }}
+      />
+
       <div className="relative z-10 mx-auto max-w-6xl">
         {/* Editorial monograph header */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.9, ease: CINEMA_EASE }}
+          transition={{ duration: 0.95, ease: CINEMA_EASE }}
           className="max-w-2xl"
         >
           <p className="chapter-kicker text-burgundy/85">
@@ -165,12 +217,28 @@ export function MemoryGallery({ availableAssets }: MemoryGalleryProps) {
           <p className="mt-5 font-serif italic text-lg sm:text-xl text-ink-muted-dark leading-relaxed">
             {GALLERY_CONTENT.subheading}
           </p>
-          <div className="mt-8 h-px w-16 bg-ink-dark/20" aria-hidden="true" />
+          <motion.div
+            initial={{ scaleX: 0, opacity: 0 }}
+            whileInView={{ scaleX: 1, opacity: 1 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ duration: 1.0, delay: 0.18, ease: CINEMA_EASE }}
+            style={{ transformOrigin: "left" }}
+            className="mt-8 h-px w-16 bg-gradient-to-r from-burgundy/45 to-transparent"
+            aria-hidden="true"
+          />
         </motion.div>
 
         {/* Curated asymmetrical editorial gallery */}
-        <div className="mt-16 sm:mt-24 grid grid-cols-1 gap-y-16 md:grid-cols-12 md:gap-x-8 lg:gap-x-10 md:gap-y-20 lg:gap-y-24 items-start">
-          {GALLERY_MEMORIES.map((memory, index) => renderCard(memory, index))}
+        <div className="mt-16 sm:mt-24 grid grid-cols-1 gap-y-16 md:grid-cols-12 md:gap-x-8 lg:gap-x-10 md:gap-y-24 lg:gap-y-28 items-start">
+          {GALLERY_MEMORIES.map((memory, index) => (
+            <GalleryCard
+              key={memory.id}
+              memory={memory}
+              index={index}
+              hasAsset={Boolean(availableAssets[memory.src])}
+              onOpen={() => setActiveIndex(index)}
+            />
+          ))}
         </div>
       </div>
 

@@ -129,59 +129,66 @@ export function PhotoLightbox({
               <ChevronLeft className="h-5 w-5" strokeWidth={1.3} />
             </button>
 
-            <motion.div
-              key={activeMemory.id}
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.97 }}
-              transition={{ duration: 0.45, ease: CINEMA_EASE }}
-              className="flex w-full max-w-3xl flex-col items-center"
-            >
-              <div
-                className={`w-full overflow-hidden ${
-                  activeMemory.layout === "wide"
-                    ? "max-w-3xl aspect-[16/10]"
-                    : "max-w-md aspect-[4/5] max-h-[60svh]"
-                }`}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeMemory.id}
+                initial={{ opacity: 0, scale: 0.975, y: 6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.975, y: -6 }}
+                transition={{ duration: 0.42, ease: CINEMA_EASE }}
+                className="flex w-full max-w-3xl flex-col items-center"
               >
-                <EditorialImage
-                  src={activeMemory.src}
-                  targetPath={activeMemory.targetPath}
-                  alt={activeMemory.alt}
-                  variant="dark-frame"
-                  slotNumber={activeMemory.slotNumber}
-                  aspectRatioLabel={activeMemory.aspectRatio}
-                  hasAsset={Boolean(availableAssets[activeMemory.src])}
-                  className="h-full w-full"
-                  imgClassName="object-contain bg-[#0E0B10]"
-                />
-              </div>
-
-              {/* Caption, optional date, and optional personal note cleanly below */}
-              <div className="mt-6 max-w-xl text-center">
-                <p
-                  className={`font-serif text-xl sm:text-2xl font-light ${
-                    activeMemory.isPlaceholderCaption
-                      ? "italic text-ink-light/65"
-                      : "text-ink-light"
+                <div
+                  className={`w-full overflow-hidden ${
+                    activeMemory.layout === "wide"
+                      ? "max-w-3xl aspect-[16/10]"
+                      : "max-w-md aspect-[4/5] max-h-[62svh]"
                   }`}
                 >
-                  {activeMemory.caption}
-                </p>
+                  <EditorialImage
+                    src={activeMemory.src}
+                    targetPath={activeMemory.targetPath}
+                    alt={activeMemory.alt}
+                    variant="dark-frame"
+                    slotNumber={activeMemory.slotNumber}
+                    aspectRatioLabel={activeMemory.aspectRatio}
+                    hasAsset={Boolean(availableAssets[activeMemory.src])}
+                    className="h-full w-full"
+                    imgClassName="object-contain bg-[#0E0B10]"
+                  />
+                </div>
 
-                {activeMemory.date && (
-                  <p className="mt-2 chapter-kicker text-[10px] text-gold-champagne">
-                    {activeMemory.date}
-                  </p>
-                )}
+                {/* Caption, optional date, and optional personal note cleanly below */}
+                <div className="mt-6 max-w-xl text-center">
+                  {!(
+                    activeMemory.isPlaceholderCaption &&
+                    Boolean(availableAssets[activeMemory.src])
+                  ) && (
+                    <p
+                      className={`font-serif text-xl sm:text-2xl font-light ${
+                        activeMemory.isPlaceholderCaption
+                          ? "italic text-ink-light/65"
+                          : "text-ink-light"
+                      }`}
+                    >
+                      {activeMemory.caption}
+                    </p>
+                  )}
 
-                {activeMemory.note && (
-                  <p className="mt-3 text-sm leading-relaxed text-ink-muted-light">
-                    {activeMemory.note}
-                  </p>
-                )}
-              </div>
-            </motion.div>
+                  {activeMemory.date && (
+                    <p className="mt-2 chapter-kicker text-[10px] text-gold-champagne">
+                      {activeMemory.date}
+                    </p>
+                  )}
+
+                  {activeMemory.note && (
+                    <p className="mt-3 text-sm leading-relaxed text-ink-muted-light">
+                      {activeMemory.note}
+                    </p>
+                  )}
+                </div>
+              </motion.div>
+            </AnimatePresence>
 
             {/* Next button (desktop) */}
             <button

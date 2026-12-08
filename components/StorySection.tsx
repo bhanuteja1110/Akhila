@@ -7,10 +7,10 @@ const CINEMA_EASE = [0.22, 1, 0.36, 1] as const;
 
 export function StorySection() {
   const itemReveal = (delay = 0) => ({
-    initial: { opacity: 0, y: 18 },
+    initial: { opacity: 0, y: 20 },
     whileInView: { opacity: 1, y: 0 },
     viewport: { once: true, amount: 0.25 },
-    transition: { duration: 0.95, delay, ease: CINEMA_EASE },
+    transition: { duration: 1.0, delay, ease: CINEMA_EASE },
   });
 
   return (
@@ -19,15 +19,23 @@ export function StorySection() {
       data-chapter="02"
       data-theme="dark"
       aria-label="Chapter 02 — The Beginning of Us"
-      className="film-grain relative overflow-hidden bg-midnight py-32 sm:py-44 md:py-56 px-6 sm:px-10"
+      className="film-grain relative overflow-hidden bg-midnight pt-32 pb-36 sm:pt-44 sm:pb-48 md:pt-56 md:pb-60 px-6 sm:px-10"
     >
-      {/* Subtle burgundy emotional warmth */}
+      {/* Multi-layered burgundy & warm dusk ambient glow */}
+      <div
+        aria-hidden="true"
+        className="ambient-aura pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 68% 50% at 50% 34%, rgba(50, 29, 42, 0.54) 0%, rgba(36, 22, 34, 0.24) 44%, rgba(20, 17, 22, 0) 76%)",
+        }}
+      />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 70% 55% at 50% 35%, rgba(50, 29, 42, 0.42) 0%, rgba(20, 17, 22, 0) 72%)",
+            "radial-gradient(ellipse 46% 32% at 82% 72%, rgba(216, 197, 165, 0.05) 0%, transparent 70%)",
         }}
       />
 
@@ -48,15 +56,19 @@ export function StorySection() {
           {CHAPTER_02_BEGINNING.heading}
         </motion.h2>
 
-        {/* Fine gold rule */}
+        {/* Animated champagne gold rule */}
         <motion.div
-          {...itemReveal(0.18)}
-          className="my-11 sm:my-14 h-px w-14 bg-gold-champagne/40"
+          initial={{ scaleX: 0, opacity: 0 }}
+          whileInView={{ scaleX: 1, opacity: 1 }}
+          viewport={{ once: true, amount: 0.5 }}
+          transition={{ duration: 1.1, delay: 0.2, ease: CINEMA_EASE }}
+          style={{ transformOrigin: "left" }}
+          className="my-11 sm:my-14 h-px w-16 bg-gradient-to-r from-gold-champagne/70 via-rose-dusty/45 to-transparent"
           aria-hidden="true"
         />
 
         {/* Verbatim prose with serene reading cadence */}
-        <div className="space-y-7 sm:space-y-8 font-serif text-xl sm:text-[1.45rem] font-light leading-[1.75] text-ink-light/85">
+        <div className="space-y-7 sm:space-y-8 font-serif text-xl sm:text-[1.45rem] font-light leading-[1.78] text-ink-light/85">
           <motion.p
             {...itemReveal(0.22)}
             className="italic text-2xl sm:text-[1.65rem] text-rose-dusty"
@@ -71,6 +83,16 @@ export function StorySection() {
           ))}
         </div>
       </div>
+
+      {/* Smooth velvety transition seam into archival ivory Chapter 03 */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 sm:h-32"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(20, 17, 22, 0) 0%, rgba(36, 26, 35, 0.35) 55%, rgba(246, 241, 235, 0.14) 100%)",
+        }}
+      />
     </section>
   );
 }
