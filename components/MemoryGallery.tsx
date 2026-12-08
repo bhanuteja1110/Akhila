@@ -21,21 +21,21 @@ function getEditorialGridClasses(index: number): string {
     case 1:
       return "md:col-span-4 md:col-start-9 md:mt-20";
     case 2:
-      return "md:col-span-5 md:col-start-2";
+      return "md:col-span-5 md:col-start-1";
     case 3:
-      return "md:col-span-6 md:col-start-7 md:-mt-8";
+      return "md:col-span-5 md:col-start-7 md:mt-16";
     case 4:
       return "md:col-span-5 md:col-start-4";
     case 5:
       return "md:col-span-5 md:col-start-1";
     case 6:
-      return "md:col-span-6 md:col-start-7 md:mt-16";
+      return "md:col-span-5 md:col-start-7 md:mt-16";
     case 7:
-      return "md:col-span-7 md:col-start-2";
+      return "md:col-span-7 md:col-start-1";
     case 8:
-      return "md:col-span-4 md:col-start-9 md:-mt-10";
+      return "md:col-span-4 md:col-start-9 md:mt-16";
     default:
-      return "md:col-span-8 md:col-start-3";
+      return "md:col-span-5 md:col-start-4";
   }
 }
 
