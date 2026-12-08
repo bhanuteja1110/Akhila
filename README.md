@@ -43,9 +43,14 @@ Drop your images into `public/images/` using these exact filenames:
 | `public/images/memory-03.jpg` | Chapter 03 — Plate 03 (Editorial portrait) | `4:5` |
 | `public/images/memory-04.jpg` | Chapter 03 — Plate 04 (Wide editorial frame) | `16:10` |
 | `public/images/memory-05.jpg` | Chapter 03 — Plate 05 (Polaroid print) | `4:5` |
+| `public/images/memory-06.jpg` | Chapter 03 — Plate 06 (Editorial portrait) | `4:5` |
+| `public/images/memory-07.jpg` | Chapter 03 — Plate 07 (Wide editorial frame) | `16:10` |
+| `public/images/memory-08.jpg` | Chapter 03 — Plate 08 (Wide editorial frame) | `16:10` |
+| `public/images/memory-09.jpg` | Chapter 03 — Plate 09 (Polaroid print) | `4:5` |
+| `public/images/memory-10.jpg` | Chapter 03 — Plate 10 (Wide closing plate) | `16:10` |
 | `public/images/final-photo.jpg` | Chapter 06 — Closing Climax backdrop | Landscape (`16:9` or `3:2`) |
 
-> **Tip:** Refresh the page after placing files while running `npm run dev`. To add more gallery plates beyond `memory-05.jpg`, add new image files to `public/images/` and append entries to `GALLERY_MEMORIES` in `data/memories.ts`.
+> **Tip:** Refresh the page after placing files while running `npm run dev`. To add even more gallery plates beyond `memory-10.jpg`, add new image files to `public/images/` and append entries to `GALLERY_MEMORIES` in `data/memories.ts`.
 
 ### Optional Background Music (`public/audio/`)
 Drop a local MP3 file at:
