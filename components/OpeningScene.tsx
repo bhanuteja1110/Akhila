@@ -49,6 +49,7 @@ export function OpeningScene({
             hasAsset={hasHeroImage}
             priority
             className="h-full w-full"
+            imgClassName="object-[50%_30%]"
           />
         </div>
 
