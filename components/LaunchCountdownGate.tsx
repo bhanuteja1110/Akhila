@@ -7,8 +7,8 @@ import { FireworksCanvas } from "./FireworksCanvas";
 
 const CINEMA_EASE = [0.22, 1, 0.36, 1] as const;
 
-// Unlocks at 10:20 PM IST on December 9, 2026
-export const UNLOCK_AT_ISO = "2026-12-09T22:20:00+05:30";
+// Unlocks at 12:00 AM IST (midnight) on December 10, 2026
+export const UNLOCK_AT_ISO = "2026-12-10T00:00:00+05:30";
 const UNLOCK_TIMESTAMP = new Date(UNLOCK_AT_ISO).getTime();
 
 const GENTLE_MOTES = [
@@ -206,7 +206,7 @@ export function LaunchCountdownGate({ children }: LaunchCountdownGateProps) {
               transition={{ duration: 1.0, delay: 0.25, ease: CINEMA_EASE }}
               className="chapter-kicker text-[10px] sm:text-xs text-gold-champagne drop-shadow-[0_2px_12px_rgba(20,17,22,0.85)]"
             >
-              9 DECEMBER 2026 · IT&apos;S TIME
+              10 DECEMBER 2026 · IT&apos;S TIME
             </motion.p>
 
             <motion.h1
@@ -354,7 +354,7 @@ export function LaunchCountdownGate({ children }: LaunchCountdownGateProps) {
             </h1>
 
             <p className="mt-4 font-serif italic text-lg sm:text-2xl font-light text-ink-light/80">
-              Unlocks on 9 December 2026 · 10:20 PM
+              Unlocks on 10 December 2026 · 12:00 AM
             </p>
 
             {/* Live countdown tiles */}
