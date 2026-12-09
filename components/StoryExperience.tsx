@@ -9,7 +9,7 @@ import { MemoryGallery } from "./MemoryGallery";
 import { LoveMessages } from "./LoveMessages";
 import { FinalScene } from "./FinalScene";
 import { StoryNavigation } from "./StoryNavigation";
-import { DesktopOnlyGate } from "./DesktopOnlyGate";
+import { LaunchCountdownGate } from "./LaunchCountdownGate";
 
 interface StoryExperienceProps {
   availableAssets: Record<string, boolean>;
@@ -94,7 +94,7 @@ export function StoryExperience({ availableAssets }: StoryExperienceProps) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <DesktopOnlyGate>
+      <LaunchCountdownGate>
         <main className="relative min-h-screen w-full bg-midnight text-ink-light">
           <StoryNavigation />
 
@@ -115,7 +115,7 @@ export function StoryExperience({ availableAssets }: StoryExperienceProps) {
             onReplay={handleReplay}
           />
         </main>
-      </DesktopOnlyGate>
+      </LaunchCountdownGate>
     </MotionConfig>
   );
 }
