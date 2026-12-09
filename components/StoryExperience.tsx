@@ -9,6 +9,7 @@ import { MemoryGallery } from "./MemoryGallery";
 import { LoveMessages } from "./LoveMessages";
 import { FinalScene } from "./FinalScene";
 import { StoryNavigation } from "./StoryNavigation";
+import { DesktopOnlyGate } from "./DesktopOnlyGate";
 
 interface StoryExperienceProps {
   availableAssets: Record<string, boolean>;
@@ -93,26 +94,28 @@ export function StoryExperience({ availableAssets }: StoryExperienceProps) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="relative min-h-screen w-full bg-midnight text-ink-light">
-        <StoryNavigation />
+      <DesktopOnlyGate>
+        <main className="relative min-h-screen w-full bg-midnight text-ink-light">
+          <StoryNavigation />
 
-        <OpeningScene
-          hasHeroImage={Boolean(availableAssets[CHAPTER_01_OPENING.heroImage.src])}
-          replayKey={replayKey}
-          onEnterWorld={handleEnterWorld}
-        />
+          <OpeningScene
+            hasHeroImage={Boolean(availableAssets[CHAPTER_01_OPENING.heroImage.src])}
+            replayKey={replayKey}
+            onEnterWorld={handleEnterWorld}
+          />
 
-        <StorySection />
+          <StorySection />
 
-        <MemoryGallery availableAssets={availableAssets} />
+          <MemoryGallery availableAssets={availableAssets} />
 
-        <LoveMessages />
+          <LoveMessages />
 
-        <FinalScene
-          hasFinalImage={Boolean(availableAssets[CHAPTER_05_FINALE.finalImage.src])}
-          onReplay={handleReplay}
-        />
-      </main>
+          <FinalScene
+            hasFinalImage={Boolean(availableAssets[CHAPTER_05_FINALE.finalImage.src])}
+            onReplay={handleReplay}
+          />
+        </main>
+      </DesktopOnlyGate>
     </MotionConfig>
   );
 }
