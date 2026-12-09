@@ -2,11 +2,13 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
+import { FireworksCanvas } from "./FireworksCanvas";
 
 const CINEMA_EASE = [0.22, 1, 0.36, 1] as const;
 
-// Unlocks at 10:10 PM IST on December 9, 2026
-export const UNLOCK_AT_ISO = "2026-12-09T22:10:00+05:30";
+// Unlocks at 10:20 PM IST on December 9, 2026
+export const UNLOCK_AT_ISO = "2026-12-09T22:20:00+05:30";
 const UNLOCK_TIMESTAMP = new Date(UNLOCK_AT_ISO).getTime();
 
 const GENTLE_MOTES = [
@@ -16,6 +18,8 @@ const GENTLE_MOTES = [
   { left: "68%", top: "78%", size: 2, duration: "15s", delay: "1.2s" },
   { left: "84%", top: "68%", size: 1.5, duration: "17s", delay: "3.8s" },
 ] as const;
+
+type GateStage = "loading" | "countdown" | "celebration" | "story";
 
 interface TimeLeft {
   days: number;
@@ -37,9 +41,23 @@ function padTwo(value: number): string {
   return String(value).padStart(2, "0");
 }
 
-function CountdownUnit({ value, label }: { value: string; label: string }) {
+function CountdownUnit({
+  value,
+  label,
+  highlight = false,
+}: {
+  value: string;
+  label: string;
+  highlight?: boolean;
+}) {
   return (
-    <div className="flex min-w-[4.5rem] sm:min-w-[6.25rem] flex-col items-center border border-gold-champagne/25 bg-charcoal/45 px-3 py-4 sm:px-5 sm:py-5 backdrop-blur-sm shadow-[0_18px_40px_-24px_rgba(0,0,0,0.75)]">
+    <div
+      className={`flex min-w-[4.5rem] sm:min-w-[6.25rem] flex-col items-center border px-3 py-4 sm:px-5 sm:py-5 backdrop-blur-sm transition-all duration-500 ${
+        highlight
+          ? "border-gold-champagne/70 bg-burgundy/40 shadow-[0_0_32px_-8px_rgba(216,197,165,0.45)]"
+          : "border-gold-champagne/25 bg-charcoal/45 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.75)]"
+      }`}
+    >
       <span className="font-serif font-light text-4xl sm:text-6xl leading-none tracking-[0.04em] tabular-nums text-ink-light">
         {value}
       </span>
@@ -55,28 +73,30 @@ interface LaunchCountdownGateProps {
 }
 
 export function LaunchCountdownGate({ children }: LaunchCountdownGateProps) {
-  // null before client hydration to avoid SSR/client timestamp mismatch
-  const [remainingMs, setRemainingMs] = useState<number | null>(null);
+  const [stage, setStage] = useState<GateStage>("loading");
+  const [remainingMs, setRemainingMs] = useState<number>(0);
 
   useEffect(() => {
     let intervalId: number | null = null;
 
-    const update = () => {
+    const evaluate = () => {
       const diff = UNLOCK_TIMESTAMP - Date.now();
       if (diff <= 0) {
         setRemainingMs(0);
+        setStage((prev) => (prev === "story" ? "story" : "celebration"));
         if (intervalId !== null) {
           window.clearInterval(intervalId);
           intervalId = null;
         }
       } else {
         setRemainingMs(diff);
+        setStage("countdown");
       }
     };
 
-    update();
+    evaluate();
     if (UNLOCK_TIMESTAMP > Date.now()) {
-      intervalId = window.setInterval(update, 250);
+      intervalId = window.setInterval(evaluate, 250);
     }
 
     return () => {
@@ -86,17 +106,14 @@ export function LaunchCountdownGate({ children }: LaunchCountdownGateProps) {
     };
   }, []);
 
-  if (remainingMs === null) {
+  if (stage === "loading") {
     return (
-      <div
-        aria-busy="true"
-        className="min-h-[100svh] w-full bg-midnight"
-      />
+      <div aria-busy="true" className="min-h-[100svh] w-full bg-midnight" />
     );
   }
 
-  const isUnlocked = remainingMs <= 0;
   const timeLeft = splitRemaining(remainingMs);
+  const isFinalTenSeconds = remainingMs > 0 && remainingMs <= 10_000;
 
   const units =
     timeLeft.days > 0
@@ -114,23 +131,150 @@ export function LaunchCountdownGate({ children }: LaunchCountdownGateProps) {
 
   return (
     <AnimatePresence mode="wait">
-      {isUnlocked ? (
+      {stage === "story" && (
         <motion.div
           key="story-unlocked"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.9, ease: CINEMA_EASE }}
+          transition={{ duration: 1.0, ease: CINEMA_EASE }}
         >
           {children}
         </motion.div>
-      ) : (
+      )}
+
+      {stage === "celebration" && (
+        <motion.div
+          key="birthday-celebration"
+          role="main"
+          aria-label="Happy Birthday my love from Bhanu"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.85, ease: CINEMA_EASE } }}
+          transition={{ duration: 0.9, ease: CINEMA_EASE }}
+          className="film-grain relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-midnight px-6 py-16 text-center text-ink-light"
+        >
+          {/* Deep velvet dusk sky behind fireworks */}
+          <div
+            aria-hidden="true"
+            className="ambient-aura pointer-events-none absolute inset-0 z-0"
+            style={{
+              background:
+                "radial-gradient(ellipse 80% 62% at 50% 44%, rgba(68, 34, 54, 0.52) 0%, rgba(28, 19, 30, 0.6) 46%, rgba(14, 11, 16, 0.97) 100%)",
+            }}
+          />
+
+          {/* Full-screen live crackers / fireworks celebration */}
+          <FireworksCanvas />
+
+          {/* Subtle readability vignette at center without dimming outer sky */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[4]"
+            style={{
+              background:
+                "radial-gradient(ellipse 60% 42% at 50% 50%, rgba(20, 17, 22, 0.52) 0%, rgba(20, 17, 22, 0) 75%)",
+            }}
+          />
+
+          {/* Subtle architectural corner frame */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-4 sm:inset-8 z-[5] border border-gold-champagne/18"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-4 left-4 sm:top-8 sm:left-8 z-[5] h-4 w-4 border-t border-l border-gold-champagne/55"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-4 right-4 sm:top-8 sm:right-8 z-[5] h-4 w-4 border-t border-r border-gold-champagne/55"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-4 left-4 sm:bottom-8 sm:left-8 z-[5] h-4 w-4 border-b border-l border-gold-champagne/55"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-4 right-4 sm:bottom-8 sm:right-8 z-[5] h-4 w-4 border-b border-r border-gold-champagne/55"
+          />
+
+          {/* Choreographed Birthday Reveal */}
+          <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center">
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.0, delay: 0.25, ease: CINEMA_EASE }}
+              className="chapter-kicker text-[10px] sm:text-xs text-gold-champagne drop-shadow-[0_2px_12px_rgba(20,17,22,0.85)]"
+            >
+              9 DECEMBER 2026 · IT&apos;S TIME
+            </motion.p>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 24, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 1.25, delay: 0.65, ease: CINEMA_EASE }}
+              className="mt-6 font-serif font-light text-5xl sm:text-7xl md:text-8xl leading-[1.06] tracking-[0.03em] text-ink-light drop-shadow-[0_4px_34px_rgba(20,17,22,0.85)]"
+            >
+              Happy Birthday,
+              <span className="mt-1 block italic text-gold-champagne">
+                my love.
+              </span>
+            </motion.h1>
+
+            <motion.div
+              initial={{ scaleX: 0, opacity: 0 }}
+              animate={{ scaleX: 1, opacity: 1 }}
+              transition={{ duration: 1.0, delay: 1.2, ease: CINEMA_EASE }}
+              aria-hidden="true"
+              className="my-7 sm:my-9 h-px w-20 bg-gradient-to-r from-transparent via-gold-champagne/75 to-transparent"
+            />
+
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.1, delay: 1.45, ease: CINEMA_EASE }}
+              className="font-script text-3xl sm:text-4xl md:text-5xl text-ink-light/95 drop-shadow-[0_2px_20px_rgba(20,17,22,0.85)]"
+            >
+              <span>from Bhanu </span>
+              <span
+                aria-hidden="true"
+                className="heart-breathing inline-block font-serif not-italic text-rose-dusty"
+              >
+                ♡
+              </span>
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.0, delay: 2.15, ease: CINEMA_EASE }}
+              className="mt-12 sm:mt-14"
+            >
+              <button
+                type="button"
+                onClick={() => setStage("story")}
+                className="group inline-flex items-center gap-3.5 border border-gold-champagne/65 bg-midnight/65 px-8 py-3.5 text-[11px] sm:text-xs font-sans uppercase tracking-[0.26em] text-ink-light backdrop-blur-md transition-all duration-700 ease-cinema hover:border-gold-champagne hover:bg-gold-champagne/18 hover:shadow-[0_14px_36px_-10px_rgba(216,197,165,0.4)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold-champagne"
+              >
+                <span>OPEN YOUR WORLD</span>
+                <ArrowRight
+                  className="h-3.5 w-3.5 text-gold-champagne transition-transform duration-700 ease-cinema group-hover:translate-x-1"
+                  strokeWidth={1.4}
+                  aria-hidden="true"
+                />
+              </button>
+            </motion.div>
+          </div>
+        </motion.div>
+      )}
+
+      {stage === "countdown" && (
         <motion.div
           key="launch-countdown"
           role="main"
           aria-label="Countdown to opening"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.7, ease: CINEMA_EASE } }}
+          exit={{ opacity: 0, scale: 1.02, transition: { duration: 0.7, ease: CINEMA_EASE } }}
           transition={{ duration: 0.9, ease: CINEMA_EASE }}
           className="film-grain relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-midnight px-5 py-14 sm:px-8 text-center text-ink-light"
         >
@@ -210,7 +354,7 @@ export function LaunchCountdownGate({ children }: LaunchCountdownGateProps) {
             </h1>
 
             <p className="mt-4 font-serif italic text-lg sm:text-2xl font-light text-ink-light/80">
-              Unlocks on 9 December 2026 · 10:10 PM
+              Unlocks on 9 December 2026 · 10:20 PM
             </p>
 
             {/* Live countdown tiles */}
@@ -225,6 +369,7 @@ export function LaunchCountdownGate({ children }: LaunchCountdownGateProps) {
                   key={unit.label}
                   value={unit.value}
                   label={unit.label}
+                  highlight={isFinalTenSeconds && unit.label === "Seconds"}
                 />
               ))}
             </div>
@@ -240,11 +385,11 @@ export function LaunchCountdownGate({ children }: LaunchCountdownGateProps) {
             </div>
 
             <p className="font-serif font-light text-2xl sm:text-3xl tracking-[0.02em] text-ink-light/95">
-              Happy Birthday, Akhila.
+              Something special is waiting for you.
             </p>
 
             <p className="mt-2.5 font-script text-2xl sm:text-3xl text-gold-champagne/95">
-              <span>With love, from Bhanu </span>
+              <span>from Bhanu </span>
               <span
                 aria-hidden="true"
                 className="heart-breathing inline-block font-serif not-italic text-rose-dusty"
