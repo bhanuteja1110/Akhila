@@ -1,13 +1,10 @@
 import type { LoveLetterContent, LoveMoment } from "./types";
 
 /**
- * CHAPTER 05 — THINGS I MAY NOT SAY ENOUGH
- *
- * Slots 06 and 07 are optional editable slots: leave `text: ""` to keep them hidden,
- * or fill in your own words to reveal them automatically in the editorial sequence.
+ * CHAPTER 04 — THINGS I MAY NOT SAY ENOUGH
  */
 export const LOVE_MESSAGES_CONTENT = {
-  chapterLabel: "CHAPTER 05 · THINGS I MAY NOT SAY ENOUGH",
+  chapterLabel: "CHAPTER 04 · THINGS I MAY NOT SAY ENOUGH",
   heading: "Things I may not say enough.",
 } as const;
 
@@ -31,17 +28,6 @@ export const LOVE_MOMENTS: LoveMoment[] = [
   {
     id: "moment-05",
     text: "Even ordinary moments become meaningful when shared with someone special.",
-  },
-  // Optional editable slots — populate `text` to display them cleanly as 06 & 07
-  {
-    id: "moment-06",
-    text: "",
-    isOptionalSlot: true,
-  },
-  {
-    id: "moment-07",
-    text: "",
-    isOptionalSlot: true,
   },
 ];
 

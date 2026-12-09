@@ -14,7 +14,6 @@ export interface GalleryMemory {
   targetPath: string;
   alt: string;
   caption: string;
-  isPlaceholderCaption?: boolean;
   date?: string;
   note?: string;
   layout: GalleryLayoutStyle;
@@ -23,30 +22,9 @@ export interface GalleryMemory {
   objectPositionClass?: string;
 }
 
-export interface TimelineEntry {
-  id: string;
-  date: string;
-  title: string;
-  description: string;
-  isConfirmed: boolean;
-  isPlaceholderDescription?: boolean;
-  imageSrc?: string;
-  imageTargetPath?: string;
-  imageAlt?: string;
-}
-
-export interface SpecialArtifact {
-  reference: string;
-  kicker: string;
-  note: string;
-  isPlaceholderNote: boolean;
-  editHint: string;
-}
-
 export interface LoveMoment {
   id: string;
   text: string;
-  isOptionalSlot?: boolean;
 }
 
 export interface LoveLetterContent {

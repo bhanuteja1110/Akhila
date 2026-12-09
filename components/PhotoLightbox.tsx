@@ -25,17 +25,33 @@ export function PhotoLightbox({
 }: PhotoLightboxProps) {
   const touchStartX = useRef<number | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const isOpen = activeIndex !== null && memories[activeIndex] !== undefined;
   const activeMemory = isOpen ? memories[activeIndex] : null;
   const total = memories.length;
 
+  // Lock body scroll and manage focus cleanly on open/close transitions only
   useEffect(() => {
-    if (!isOpen || activeIndex === null) return;
+    if (!isOpen) return;
 
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     closeButtonRef.current?.focus();
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      previousFocusRef.current?.focus();
+    };
+  }, [isOpen]);
+
+  // Keyboard navigation while lightbox is open
+  useEffect(() => {
+    if (!isOpen || activeIndex === null) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -49,7 +65,6 @@ export function PhotoLightbox({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen, activeIndex, total, onClose, onNavigate]);
@@ -79,7 +94,11 @@ export function PhotoLightbox({
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label={`Viewing ${activeMemory.slotNumber}: ${activeMemory.caption}`}
+          aria-label={
+            activeMemory.caption.trim().length > 0
+              ? `Viewing ${activeMemory.slotNumber}: ${activeMemory.caption}`
+              : `Viewing ${activeMemory.slotNumber}`
+          }
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -159,34 +178,29 @@ export function PhotoLightbox({
                 </div>
 
                 {/* Caption, optional date, and optional personal note cleanly below */}
-                <div className="mt-6 max-w-xl text-center">
-                  {!(
-                    activeMemory.isPlaceholderCaption &&
-                    Boolean(availableAssets[activeMemory.src])
-                  ) && (
-                    <p
-                      className={`font-serif text-xl sm:text-2xl font-light ${
-                        activeMemory.isPlaceholderCaption
-                          ? "italic text-ink-light/65"
-                          : "text-ink-light"
-                      }`}
-                    >
-                      {activeMemory.caption}
-                    </p>
-                  )}
+                {(activeMemory.caption.trim().length > 0 ||
+                  activeMemory.date ||
+                  activeMemory.note) && (
+                  <div className="mt-6 max-w-xl text-center">
+                    {activeMemory.caption.trim().length > 0 && (
+                      <p className="font-serif text-xl sm:text-2xl font-light text-ink-light">
+                        {activeMemory.caption}
+                      </p>
+                    )}
 
-                  {activeMemory.date && (
-                    <p className="mt-2 chapter-kicker text-[10px] text-gold-champagne">
-                      {activeMemory.date}
-                    </p>
-                  )}
+                    {activeMemory.date && (
+                      <p className="mt-2 chapter-kicker text-[10px] text-gold-champagne">
+                        {activeMemory.date}
+                      </p>
+                    )}
 
-                  {activeMemory.note && (
-                    <p className="mt-3 text-sm leading-relaxed text-ink-muted-light">
-                      {activeMemory.note}
-                    </p>
-                  )}
-                </div>
+                    {activeMemory.note && (
+                      <p className="mt-3 text-sm leading-relaxed text-ink-muted-light">
+                        {activeMemory.note}
+                      </p>
+                    )}
+                  </div>
+                )}
               </motion.div>
             </AnimatePresence>
 

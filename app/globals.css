@@ -174,7 +174,7 @@
   animation: quietHeartGlow 4.6s ease-in-out infinite;
 }
 
-/* Subtle floating ambient dust motes for Chapter 06 */
+/* Subtle floating ambient dust motes for Chapter 05 */
 @keyframes dustDrift {
   0% {
     transform: translate3d(0, 0, 0);
@@ -199,22 +199,6 @@
   will-change: transform, opacity;
 }
 
-/* Audio equalizer bars */
-@keyframes eqPulse {
-  0%,
-  100% {
-    transform: scaleY(0.32);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-
-.eq-bar {
-  transform-origin: bottom;
-  animation: eqPulse 1.15s ease-in-out infinite;
-}
-
 /* Editorial typography helpers */
 .chapter-kicker {
   font-family: var(--font-inter), system-ui, sans-serif;
@@ -233,7 +217,6 @@
   .animate-ken-burns,
   .heart-breathing,
   .dust-mote,
-  .eq-bar,
   .ambient-aura {
     animation: none !important;
     transform: none !important;

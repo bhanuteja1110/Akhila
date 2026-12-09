@@ -6,7 +6,6 @@ export const STORY_IDENTITY = {
   createdBy: "Bhanu",
   startDateDisplay: "12 OCTOBER 2025",
   startDateLong: "October 12, 2025",
-  specialReference: "110",
   centralTheme:
     "A world that became more beautiful because you became a part of it.",
 } as const;
@@ -15,9 +14,8 @@ export const STORY_CHAPTERS: ChapterMeta[] = [
   { id: "chapter-01", numeral: "01", label: "The Opening", theme: "dark" },
   { id: "chapter-02", numeral: "02", label: "The Beginning of Us", theme: "dark" },
   { id: "chapter-03", numeral: "03", label: "Our Little Universe", theme: "ivory" },
-  { id: "chapter-04", numeral: "04", label: "Little Moments", theme: "dark" },
-  { id: "chapter-05", numeral: "05", label: "Things I May Not Say Enough", theme: "ivory" },
-  { id: "chapter-06", numeral: "06", label: "My Favourite Part", theme: "dark" },
+  { id: "chapter-04", numeral: "04", label: "Things I May Not Say Enough", theme: "ivory" },
+  { id: "chapter-05", numeral: "05", label: "My Favourite Part", theme: "dark" },
 ];
 
 export const CHAPTER_01_OPENING = {
@@ -45,8 +43,8 @@ export const CHAPTER_02_BEGINNING = {
   ],
 } as const;
 
-export const CHAPTER_06_FINALE = {
-  chapterLabel: "CHAPTER 06 · MY FAVOURITE PART OF THIS STORY",
+export const CHAPTER_05_FINALE = {
+  chapterLabel: "CHAPTER 05 · MY FAVOURITE PART OF THIS STORY",
   lines: [
     "Out of all the possibilities in this world...",
     "I am grateful that our paths crossed.",

@@ -28,6 +28,12 @@ export const metadata: Metadata = {
   title: "AKHILA — A World Made of Us",
   description:
     "A world that became more beautiful because you became a part of it.",
+  openGraph: {
+    title: "AKHILA — A World Made of Us",
+    description:
+      "A world that became more beautiful because you became a part of it.",
+    type: "website",
+  },
   robots: {
     index: false,
     follow: false,

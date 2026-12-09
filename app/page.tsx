@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
-import { CHAPTER_01_OPENING, CHAPTER_06_FINALE } from "@/data/story";
-import { GALLERY_MEMORIES, TIMELINE_ENTRIES } from "@/data/memories";
+import { CHAPTER_01_OPENING, CHAPTER_05_FINALE } from "@/data/story";
+import { GALLERY_MEMORIES } from "@/data/memories";
 import { StoryExperience } from "@/components/StoryExperience";
 
 function checkPublicAsset(publicRelativePath: string): boolean {
@@ -13,11 +13,8 @@ function checkPublicAsset(publicRelativePath: string): boolean {
 export default function HomePage() {
   const assetPaths = new Set<string>([
     CHAPTER_01_OPENING.heroImage.src,
-    CHAPTER_06_FINALE.finalImage.src,
+    CHAPTER_05_FINALE.finalImage.src,
     ...GALLERY_MEMORIES.map((item) => item.src),
-    ...TIMELINE_ENTRIES.map((item) => item.imageSrc).filter(
-      (src): src is string => Boolean(src)
-    ),
   ]);
 
   const availableAssets: Record<string, boolean> = {};
@@ -25,12 +22,5 @@ export default function HomePage() {
     availableAssets[assetPath] = checkPublicAsset(assetPath);
   }
 
-  const audioAvailable = checkPublicAsset("/audio/background-music.mp3");
-
-  return (
-    <StoryExperience
-      availableAssets={availableAssets}
-      audioAvailable={audioAvailable}
-    />
-  );
+  return <StoryExperience availableAssets={availableAssets} />;
 }

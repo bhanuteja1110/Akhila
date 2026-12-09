@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { GALLERY_CONTENT, GALLERY_MEMORIES } from "@/data/memories";
 import type { GalleryMemory } from "@/data/types";
@@ -43,18 +43,29 @@ interface GalleryCardProps {
   memory: GalleryMemory;
   index: number;
   hasAsset: boolean;
+  enableParallax: boolean;
   onOpen: () => void;
 }
 
-function GalleryCard({ memory, index, hasAsset, onOpen }: GalleryCardProps) {
+function GalleryCard({
+  memory,
+  index,
+  hasAsset,
+  enableParallax,
+  onOpen,
+}: GalleryCardProps) {
   const cardRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: cardRef,
     offset: ["start end", "end start"],
   });
 
-  // Ultra-subtle GPU-composited vertical parallax drift for tactile depth
-  const driftRange = index % 2 === 1 ? [16, -16] : [-10, 10];
+  // Ultra-subtle GPU-composited vertical parallax drift on desktop only for zero mobile overlap/jank
+  const driftRange = enableParallax
+    ? index % 2 === 1
+      ? [14, -14]
+      : [-8, 8]
+    : [0, 0];
   const parallaxY = useTransform(scrollYProgress, [0, 1], driftRange);
 
   const isPolaroid = memory.layout === "polaroid";
@@ -63,25 +74,25 @@ function GalleryCard({ memory, index, hasAsset, onOpen }: GalleryCardProps) {
       ? "md:-rotate-[1.1deg] md:hover:rotate-0"
       : "md:rotate-[0.95deg] md:hover:rotate-0";
 
-  // Keep real photographs clean instead of displaying developer bracket hints
-  const showCaptionText = !(memory.isPlaceholderCaption && hasAsset);
-  const ariaLabel = showCaptionText
-    ? `Open ${memory.slotNumber}: ${memory.caption}`
+  const trimmedCaption = memory.caption.trim();
+  const hasCaption = trimmedCaption.length > 0;
+  const ariaLabel = hasCaption
+    ? `Open ${memory.slotNumber}: ${trimmedCaption}`
     : `Open ${memory.slotNumber}`;
 
   return (
     <motion.figure
       ref={cardRef}
-      initial={{ opacity: 0, y: 26 }}
+      initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.14 }}
       transition={{
-        duration: 1.0,
+        duration: 0.95,
         delay: Math.min((index % 2) * 0.1, 0.16),
         ease: CINEMA_EASE,
       }}
-      style={{ y: parallaxY }}
-      className={`w-full will-change-transform ${getEditorialGridClasses(index)}`}
+      style={enableParallax ? { y: parallaxY } : undefined}
+      className={`w-full ${enableParallax ? "will-change-transform" : ""} ${getEditorialGridClasses(index)}`}
     >
       <button
         type="button"
@@ -120,15 +131,9 @@ function GalleryCard({ memory, index, hasAsset, onOpen }: GalleryCardProps) {
         >
           {isPolaroid ? (
             <>
-              {showCaptionText && (
-                <span
-                  className={`font-script text-xl sm:text-2xl leading-snug ${
-                    memory.isPlaceholderCaption
-                      ? "text-ink-dark/55"
-                      : "text-ink-dark/85"
-                  }`}
-                >
-                  {memory.caption}
+              {hasCaption && (
+                <span className="font-script text-xl sm:text-2xl leading-snug text-ink-dark/85">
+                  {trimmedCaption}
                 </span>
               )}
               <span className="chapter-kicker text-[10px] text-ink-dark/50 flex items-center gap-2">
@@ -151,15 +156,9 @@ function GalleryCard({ memory, index, hasAsset, onOpen }: GalleryCardProps) {
                   </span>
                 )}
               </div>
-              {showCaptionText && (
-                <span
-                  className={`font-serif text-xl sm:text-2xl font-normal leading-snug transition-colors duration-500 group-hover:text-burgundy ${
-                    memory.isPlaceholderCaption
-                      ? "italic text-ink-dark/55"
-                      : "text-ink-dark"
-                  }`}
-                >
-                  {memory.caption}
+              {hasCaption && (
+                <span className="font-serif text-xl sm:text-2xl font-normal leading-snug text-ink-dark transition-colors duration-500 group-hover:text-burgundy">
+                  {trimmedCaption}
                 </span>
               )}
             </>
@@ -172,6 +171,22 @@ function GalleryCard({ memory, index, hasAsset, onOpen }: GalleryCardProps) {
 
 export function MemoryGallery({ availableAssets }: MemoryGalleryProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [enableParallax, setEnableParallax] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia(
+      "(min-width: 768px) and (prefers-reduced-motion: no-preference)"
+    );
+    const update = () => setEnableParallax(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  const handleClose = useCallback(() => setActiveIndex(null), []);
+  const handleNavigate = useCallback((nextIndex: number) => {
+    setActiveIndex(nextIndex);
+  }, []);
 
   return (
     <section
@@ -179,23 +194,15 @@ export function MemoryGallery({ availableAssets }: MemoryGalleryProps) {
       data-chapter="03"
       data-theme="ivory"
       aria-label="Chapter 03 — Our Little Universe"
-      className="archival-paper theme-ivory relative overflow-hidden py-32 sm:py-44 md:py-52 px-6 sm:px-10 lg:px-14"
+      className="archival-paper theme-ivory relative overflow-hidden pt-32 pb-24 sm:pt-44 sm:pb-32 md:pt-52 md:pb-36 px-6 sm:px-10 lg:px-14"
     >
-      {/* Delicate warm-paper top & bottom depth shading */}
+      {/* Delicate warm-paper top depth shading from dark Chapter 02 */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-20"
         style={{
           background:
             "linear-gradient(180deg, rgba(28, 23, 30, 0.08) 0%, rgba(244, 238, 232, 0) 100%)",
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-24"
-        style={{
-          background:
-            "linear-gradient(180deg, rgba(244, 238, 232, 0) 0%, rgba(28, 23, 30, 0.1) 100%)",
         }}
       />
 
@@ -236,9 +243,20 @@ export function MemoryGallery({ availableAssets }: MemoryGalleryProps) {
               memory={memory}
               index={index}
               hasAsset={Boolean(availableAssets[memory.src])}
+              enableParallax={enableParallax}
               onOpen={() => setActiveIndex(index)}
             />
           ))}
+        </div>
+
+        {/* Seamless editorial chapter ornament leading into Chapter 04 */}
+        <div
+          aria-hidden="true"
+          className="mt-24 sm:mt-32 flex items-center justify-center gap-4"
+        >
+          <span className="h-px w-16 sm:w-24 bg-gradient-to-r from-transparent to-burgundy/25" />
+          <span className="h-1.5 w-1.5 rotate-45 border border-burgundy/35" />
+          <span className="h-px w-16 sm:w-24 bg-gradient-to-l from-transparent to-burgundy/25" />
         </div>
       </div>
 
@@ -247,8 +265,8 @@ export function MemoryGallery({ availableAssets }: MemoryGalleryProps) {
         memories={GALLERY_MEMORIES}
         activeIndex={activeIndex}
         availableAssets={availableAssets}
-        onClose={() => setActiveIndex(null)}
-        onNavigate={(nextIndex) => setActiveIndex(nextIndex)}
+        onClose={handleClose}
+        onNavigate={handleNavigate}
       />
     </section>
   );

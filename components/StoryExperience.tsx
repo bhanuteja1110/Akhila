@@ -1,20 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MotionConfig } from "framer-motion";
-import { CHAPTER_01_OPENING, CHAPTER_06_FINALE } from "@/data/story";
+import { CHAPTER_01_OPENING, CHAPTER_05_FINALE } from "@/data/story";
 import { OpeningScene } from "./OpeningScene";
 import { StorySection } from "./StorySection";
 import { MemoryGallery } from "./MemoryGallery";
-import { MemoryTimeline } from "./MemoryTimeline";
 import { LoveMessages } from "./LoveMessages";
 import { FinalScene } from "./FinalScene";
 import { StoryNavigation } from "./StoryNavigation";
-import { MusicPlayer } from "./MusicPlayer";
 
 interface StoryExperienceProps {
   availableAssets: Record<string, boolean>;
-  audioAvailable: boolean;
 }
 
 function prefersReducedMotionNow(): boolean {
@@ -22,11 +19,21 @@ function prefersReducedMotionNow(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export function StoryExperience({
-  availableAssets,
-  audioAvailable,
-}: StoryExperienceProps) {
+export function StoryExperience({ availableAssets }: StoryExperienceProps) {
   const [replayKey, setReplayKey] = useState(0);
+  const replayRafRef = useRef<number | null>(null);
+  const replayTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (replayRafRef.current !== null) {
+        window.cancelAnimationFrame(replayRafRef.current);
+      }
+      if (replayTimerRef.current !== null) {
+        window.clearTimeout(replayTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleEnterWorld = () => {
     const chapterTwo = document.getElementById("chapter-02");
@@ -37,17 +44,51 @@ export function StoryExperience({
   };
 
   const handleReplay = () => {
+    if (replayRafRef.current !== null) {
+      window.cancelAnimationFrame(replayRafRef.current);
+      replayRafRef.current = null;
+    }
+    if (replayTimerRef.current !== null) {
+      window.clearTimeout(replayTimerRef.current);
+      replayTimerRef.current = null;
+    }
+
     const reduced = prefersReducedMotionNow();
     window.scrollTo({
       top: 0,
       behavior: reduced ? "auto" : "smooth",
     });
-    window.setTimeout(
-      () => {
-        setReplayKey((prev) => prev + 1);
-      },
-      reduced ? 0 : 450
-    );
+
+    if (reduced) {
+      setReplayKey((prev) => prev + 1);
+      return;
+    }
+
+    let triggered = false;
+    const triggerReplay = () => {
+      if (triggered) return;
+      triggered = true;
+      if (replayRafRef.current !== null) {
+        window.cancelAnimationFrame(replayRafRef.current);
+        replayRafRef.current = null;
+      }
+      if (replayTimerRef.current !== null) {
+        window.clearTimeout(replayTimerRef.current);
+        replayTimerRef.current = null;
+      }
+      setReplayKey((prev) => prev + 1);
+    };
+
+    const waitForTop = () => {
+      if (window.scrollY <= 16) {
+        triggerReplay();
+      } else {
+        replayRafRef.current = window.requestAnimationFrame(waitForTop);
+      }
+    };
+
+    replayRafRef.current = window.requestAnimationFrame(waitForTop);
+    replayTimerRef.current = window.setTimeout(triggerReplay, 1100);
   };
 
   return (
@@ -65,16 +106,12 @@ export function StoryExperience({
 
         <MemoryGallery availableAssets={availableAssets} />
 
-        <MemoryTimeline availableAssets={availableAssets} />
-
         <LoveMessages />
 
         <FinalScene
-          hasFinalImage={Boolean(availableAssets[CHAPTER_06_FINALE.finalImage.src])}
+          hasFinalImage={Boolean(availableAssets[CHAPTER_05_FINALE.finalImage.src])}
           onReplay={handleReplay}
         />
-
-        <MusicPlayer audioAvailable={audioAvailable} />
       </main>
     </MotionConfig>
   );

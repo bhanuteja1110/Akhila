@@ -13,21 +13,13 @@ export function LoveMessages() {
 
   return (
     <section
-      id="chapter-05"
-      data-chapter="05"
+      id="chapter-04"
+      data-chapter="04"
       data-theme="ivory"
-      aria-label="Chapter 05 — Things I May Not Say Enough"
-      className="archival-paper theme-ivory relative overflow-hidden py-32 sm:py-44 md:py-52 px-6 sm:px-10"
+      aria-label="Chapter 04 — Things I May Not Say Enough"
+      className="archival-paper theme-ivory relative overflow-hidden pt-16 pb-32 sm:pt-20 sm:pb-44 md:pt-24 md:pb-52 px-6 sm:px-10"
     >
-      {/* Subtle seamless paper shading top & bottom */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-20"
-        style={{
-          background:
-            "linear-gradient(180deg, rgba(28, 23, 30, 0.08) 0%, rgba(244, 238, 232, 0) 100%)",
-        }}
-      />
+      {/* Subtle seamless paper shading at bottom leading into dark Chapter 05 */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-24"
