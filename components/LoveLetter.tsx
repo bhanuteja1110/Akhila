@@ -36,7 +36,7 @@ export function LoveLetter() {
     setPhase("opening");
     openTimerRef.current = window.setTimeout(() => {
       setPhase("open");
-    }, 1050);
+    }, 1350);
   };
 
   const handleCloseLetter = () => {
@@ -72,7 +72,7 @@ export function LoveLetter() {
               transition={{ duration: 0.8, ease: CINEMA_EASE }}
               className="flex w-full max-w-[440px] flex-col items-center"
             >
-              {/* Tactile minimalist linen envelope */}
+              {/* Tactile 4-flap linen envelope — all four sides unfold outward in 3D */}
               <div
                 role="button"
                 tabIndex={0}
@@ -84,84 +84,149 @@ export function LoveLetter() {
                   }
                 }}
                 aria-label={LOVE_LETTER_CONTENT.ctaLabel}
-                className="group relative w-full aspect-[16/10.5] cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-burgundy focus-visible:ring-offset-4 focus-visible:ring-offset-ivory"
-                style={{ perspective: "1200px" }}
+                className="group relative w-[86%] sm:w-full aspect-[16/10.5] cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-burgundy focus-visible:ring-offset-4 focus-visible:ring-offset-ivory"
+                style={{ perspective: "1400px" }}
               >
-                {/* Rising cream letter slip inside the envelope during opening */}
+                {/* Stationary linen inner backplane */}
+                <div className="absolute inset-0 z-0 border border-ink-dark/15 bg-[#E6DDD1] shadow-[0_24px_54px_-28px_rgba(28,23,30,0.28)] transition-shadow duration-700 ease-cinema group-hover:shadow-[0_28px_60px_-26px_rgba(50,29,42,0.34)]" />
+
+                {/* Folded cream stationery card revealed in the center as all four flaps open */}
                 <motion.div
                   aria-hidden="true"
-                  initial={{ y: 18, opacity: 0 }}
+                  initial={{ scale: 0.94, opacity: 0.85 }}
                   animate={
-                    isOpening ? { y: -42, opacity: 1 } : { y: 18, opacity: 0 }
+                    isOpening
+                      ? { scale: 1.03, opacity: 1 }
+                      : { scale: 0.94, opacity: 0.85 }
                   }
                   transition={{
-                    duration: 0.65,
-                    delay: 0.42,
+                    duration: 0.72,
+                    delay: 0.48,
                     ease: CINEMA_EASE,
                   }}
-                  className="absolute inset-x-6 top-4 bottom-6 z-10 border border-ink-dark/15 bg-[#FBF8F3] px-6 py-5 shadow-sm"
+                  className="absolute inset-3.5 sm:inset-4 z-10 flex flex-col justify-center border border-ink-dark/15 bg-[#FBF8F3] px-5 py-4 sm:px-7 sm:py-5 text-left shadow-sm"
                 >
-                  <p className="font-script text-xl text-burgundy/80">
+                  <p className="font-script text-xl sm:text-2xl text-burgundy/90">
                     {LOVE_LETTER_CONTENT.salutation}
                   </p>
                   <div className="mt-2.5 space-y-2">
                     <div className="h-px w-4/5 bg-ink-dark/15" />
-                    <div className="h-px w-3/5 bg-ink-dark/10" />
+                    <div className="h-px w-3/4 bg-ink-dark/12" />
+                    <div className="h-px w-1/2 bg-ink-dark/10" />
                   </div>
                 </motion.div>
 
-                {/* Envelope base body */}
-                <div className="relative z-20 h-full w-full overflow-hidden border border-ink-dark/15 bg-[#ECE3D8] shadow-[0_24px_54px_-28px_rgba(28,23,30,0.28)] transition-shadow duration-700 ease-cinema group-hover:shadow-[0_28px_60px_-26px_rgba(50,29,42,0.34)]">
+                {/* LEFT triangular flap — unfolds outward to the left */}
+                <motion.div
+                  aria-hidden="true"
+                  initial={{ rotateY: 0 }}
+                  animate={{ rotateY: isOpening ? -162 : 0 }}
+                  transition={{
+                    duration: 0.78,
+                    delay: 0.3,
+                    ease: CINEMA_EASE,
+                  }}
+                  style={{
+                    transformOrigin: "left center",
+                    transformStyle: "preserve-3d",
+                  }}
+                  className="pointer-events-none absolute inset-y-0 left-0 z-20 h-full w-[54%]"
+                >
                   <svg
-                    viewBox="0 0 440 288"
+                    viewBox="0 0 238 288"
                     preserveAspectRatio="none"
-                    className="h-full w-full"
-                    aria-hidden="true"
+                    className="h-full w-full drop-shadow-[2px_0_8px_rgba(28,23,30,0.06)]"
                   >
-                    <rect width="440" height="288" fill="#E8DFD3" />
                     <polygon
-                      points="0,0 220,152 0,288"
+                      points="0,0 232,144 0,288"
                       fill="#EFE7DC"
-                      stroke="rgba(28,23,30,0.1)"
-                      strokeWidth="1"
-                    />
-                    <polygon
-                      points="440,0 220,152 440,288"
-                      fill="#EAE1D5"
-                      stroke="rgba(28,23,30,0.1)"
-                      strokeWidth="1"
-                    />
-                    <polygon
-                      points="0,288 220,136 440,288"
-                      fill="#F3ECE2"
                       stroke="rgba(28,23,30,0.12)"
                       strokeWidth="1"
                     />
                   </svg>
+                </motion.div>
 
-                  {/* Subtle destination ink at lower-left */}
-                  <div className="pointer-events-none absolute bottom-4 left-5 z-20">
+                {/* RIGHT triangular flap — unfolds outward to the right */}
+                <motion.div
+                  aria-hidden="true"
+                  initial={{ rotateY: 0 }}
+                  animate={{ rotateY: isOpening ? 162 : 0 }}
+                  transition={{
+                    duration: 0.78,
+                    delay: 0.3,
+                    ease: CINEMA_EASE,
+                  }}
+                  style={{
+                    transformOrigin: "right center",
+                    transformStyle: "preserve-3d",
+                  }}
+                  className="pointer-events-none absolute inset-y-0 right-0 z-20 h-full w-[54%]"
+                >
+                  <svg
+                    viewBox="0 0 238 288"
+                    preserveAspectRatio="none"
+                    className="h-full w-full drop-shadow-[-2px_0_8px_rgba(28,23,30,0.06)]"
+                  >
+                    <polygon
+                      points="238,0 6,144 238,288"
+                      fill="#EAE1D5"
+                      stroke="rgba(28,23,30,0.12)"
+                      strokeWidth="1"
+                    />
+                  </svg>
+                </motion.div>
+
+                {/* BOTTOM triangular flap — unfolds downward */}
+                <motion.div
+                  aria-hidden="true"
+                  initial={{ rotateX: 0 }}
+                  animate={{ rotateX: isOpening ? -162 : 0 }}
+                  transition={{
+                    duration: 0.76,
+                    delay: 0.22,
+                    ease: CINEMA_EASE,
+                  }}
+                  style={{
+                    transformOrigin: "bottom center",
+                    transformStyle: "preserve-3d",
+                  }}
+                  className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-[55%] w-full"
+                >
+                  <svg
+                    viewBox="0 0 440 158"
+                    preserveAspectRatio="none"
+                    className="h-full w-full drop-shadow-[0_-3px_10px_rgba(28,23,30,0.07)]"
+                  >
+                    <polygon
+                      points="0,158 220,6 440,158"
+                      fill="#F3ECE2"
+                      stroke="rgba(28,23,30,0.13)"
+                      strokeWidth="1"
+                    />
+                  </svg>
+                  {/* Subtle destination ink at lower-left of bottom flap */}
+                  <div className="pointer-events-none absolute bottom-3.5 left-5">
                     <span className="font-script text-lg text-ink-dark/55">
                       For Akhila
                     </span>
                   </div>
-                </div>
+                </motion.div>
 
-                {/* Top triangular flap — rotates open in 3D perspective */}
+                {/* TOP triangular flap — unfolds upward */}
                 <motion.div
                   aria-hidden="true"
                   initial={{ rotateX: 0 }}
-                  animate={{ rotateX: isOpening ? -168 : 0 }}
+                  animate={{ rotateX: isOpening ? 162 : 0 }}
                   transition={{
-                    duration: 0.72,
-                    delay: 0.2,
+                    duration: 0.74,
+                    delay: 0.14,
                     ease: CINEMA_EASE,
                   }}
                   style={{
                     transformOrigin: "top center",
                     transformStyle: "preserve-3d",
                   }}
-                  className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[56%] w-full"
+                  className="pointer-events-none absolute inset-x-0 top-0 z-40 h-[56%] w-full"
                 >
                   <svg
                     viewBox="0 0 440 162"
@@ -170,26 +235,26 @@ export function LoveLetter() {
                   >
                     <polygon
                       points="0,0 440,0 220,156"
-                      fill="#F4EDE4"
+                      fill="#F5EFE6"
                       stroke="rgba(28,23,30,0.14)"
                       strokeWidth="1"
                     />
                   </svg>
                 </motion.div>
 
-                {/* Wrapper keeps centering translation separate from Framer Motion scale */}
+                {/* Burgundy wax seal right where all four flaps meet */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-1/2 top-[53%] z-40 -translate-x-1/2 -translate-y-1/2"
+                  className="pointer-events-none absolute left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2"
                 >
                   <motion.div
                     initial={{ opacity: 1, scale: 1 }}
                     animate={
                       isOpening
-                        ? { opacity: 0, scale: 0.78 }
+                        ? { opacity: 0, scale: 0.72 }
                         : { opacity: 1, scale: 1 }
                     }
-                    transition={{ duration: 0.42, ease: CINEMA_EASE }}
+                    transition={{ duration: 0.36, ease: CINEMA_EASE }}
                     className="flex h-14 w-14 items-center justify-center rounded-full border border-[#6E3446]/60 bg-gradient-to-br from-[#562233] via-[#3D1825] to-[#2B121B] shadow-[0_6px_16px_rgba(28,23,30,0.28)] transition-transform duration-700 ease-cinema group-hover:scale-[1.04]"
                   >
                     <span className="flex h-10 w-10 items-center justify-center rounded-full border border-gold-champagne/40 font-serif italic text-lg text-gold-champagne/95">
@@ -204,7 +269,9 @@ export function LoveLetter() {
                 type="button"
                 onClick={handleOpenLetter}
                 disabled={isOpening}
-                className="mt-10 inline-flex items-center justify-center border border-ink-dark/35 bg-transparent px-8 py-3.5 text-[11px] sm:text-xs font-sans uppercase tracking-[0.24em] text-ink-dark transition-all duration-700 ease-cinema hover:border-burgundy hover:bg-burgundy hover:text-ink-light focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-burgundy disabled:opacity-60"
+                className={`mt-10 inline-flex items-center justify-center border border-ink-dark/35 bg-transparent px-8 py-3.5 text-[11px] sm:text-xs font-sans uppercase tracking-[0.24em] text-ink-dark transition-all duration-500 ease-cinema hover:border-burgundy hover:bg-burgundy hover:text-ink-light focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-burgundy ${
+                  isOpening ? "opacity-0 pointer-events-none" : "opacity-100"
+                }`}
               >
                 {LOVE_LETTER_CONTENT.ctaLabel}
               </button>
